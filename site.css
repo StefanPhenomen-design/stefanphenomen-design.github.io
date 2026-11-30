@@ -184,3 +184,6 @@ h2 { font-family: Oswald, sans-serif; height:var(--head-height); position:relati
 /* Overlap adjacent film tiles across fractional device pixels. */
 .work-row > .film + .film { margin-left:-1px; padding-right:1px; box-sizing:content-box; }
 .film iframe { scale:1.012; transform-origin:0 0; }
+
+.mobile-break { display:none; }
+@media (max-width:760px) { .bio br:is(.keep-break,.mobile-break) { display:revert; } }
