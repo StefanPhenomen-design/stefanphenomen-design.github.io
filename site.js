@@ -183,20 +183,21 @@ pinHome();
 // Keep each cover visible until its inline video is actually playing.
 const visibleFilms = new Set();
 
-function playFilm(tile) {
+function prepareFilm(tile, start = false) {
   if (tile.querySelector('iframe')) return;
   let video = tile.querySelector('video');
   if (!video) {
     const frame = tile.querySelector('template').content.querySelector('iframe');
     const id = new URL(frame.src).pathname.split('/').pop();
-    if (id === 'gLxMqz234xxEM6cziVdcVx') {
-      tile.append(frame.cloneNode());
+    if (id === 'gLxMqz234xxEM6cziVdcVx' || tile.dataset.useEmbed) {
+      if (start) tile.append(frame.cloneNode());
       return;
     }
     video = document.createElement('video');
-    video.defaultMuted = video.muted = video.playsInline = video.loop = video.autoplay = true;
+    video.defaultMuted = video.muted = video.playsInline = video.loop = true;
+    video.preload = 'auto';
     video.setAttribute('aria-label', frame.title);
-    video.poster = tile.querySelector('img').src;
+    video.poster = tile.querySelector('img').currentSrc || tile.querySelector('img').src;
     video.style.opacity = '0';
     video.addEventListener('playing', () => {
       video.style.opacity = '1';
@@ -205,16 +206,42 @@ function playFilm(tile) {
       tile.removeAttribute('aria-label');
     });
     video.addEventListener('pause', () => { video.style.opacity = '0'; });
-    video.addEventListener('error', () => {
+    let stallTimer;
+    const stopTimer = () => clearTimeout(stallTimer);
+    const useBackup = () => {
       video.remove();
       tile.removeAttribute('role');
       tile.removeAttribute('tabindex');
       tile.removeAttribute('aria-label');
-      tile.append(frame.cloneNode());
-    }, {once:true});
+      stopTimer();
+      tile.dataset.useEmbed = 'true';
+      if (visibleFilms.has(tile) && !document.hidden) tile.append(frame.cloneNode());
+    };
+    const watchBuffer = () => {
+      stopTimer();
+      if (video.paused || !visibleFilms.has(tile)) return;
+      const position = video.currentTime;
+      stallTimer = setTimeout(() => {
+        if (!document.hidden && visibleFilms.has(tile) && !video.paused && video.readyState < 3) {
+          if (video.currentTime === position) useBackup();
+          else watchBuffer();
+        }
+      }, 12000);
+    };
+    video.addEventListener('waiting', watchBuffer);
+    video.addEventListener('play', watchBuffer);
+    video.addEventListener('playing', stopTimer);
+    video.addEventListener('pause', stopTimer);
+    video.addEventListener('error', useBackup, {once:true});
     video.src = id + '.mp4';
     tile.append(video);
   }
+  return video;
+}
+
+function playFilm(tile) {
+  const video = prepareFilm(tile, true);
+  if (!video) return;
   video.play().catch(error => {
     if (error.name !== 'NotAllowedError' || !video.isConnected || !video.paused) return;
     tile.setAttribute('role', 'button');
@@ -234,7 +261,18 @@ const filmObserver = new IntersectionObserver(entries => {
     }
   }
 });
-document.querySelectorAll('.film').forEach(tile => filmObserver.observe(tile));
+const ahead = new IntersectionObserver(entries => {
+  for (const {target, isIntersecting} of entries) {
+    if (isIntersecting) {
+      prepareFilm(target);
+      ahead.unobserve(target);
+    }
+  }
+}, {rootMargin:'320px 0px 600px'});
+document.querySelectorAll('.film').forEach(tile => {
+  if (!navigator.connection?.saveData) ahead.observe(tile);
+  filmObserver.observe(tile);
+});
 
 // Start the first row during the gesture, before smooth scrolling reaches it.
 document.querySelector('.works').addEventListener('click', event => {
@@ -243,7 +281,7 @@ document.querySelector('.works').addEventListener('click', event => {
 });
 function resumeVisibleFilms() {
   for (const tile of visibleFilms) {
-    if (tile.querySelector('video')?.paused) playFilm(tile);
+    if (!tile.querySelector('iframe') && tile.querySelector('video')?.paused !== false) playFilm(tile);
   }
 }
 document.addEventListener('touchend', resumeVisibleFilms, {passive:true});
