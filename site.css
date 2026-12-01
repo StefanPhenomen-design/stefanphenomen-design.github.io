@@ -199,3 +199,10 @@ h2 { font-family: Oswald, sans-serif; height:var(--head-height); position:relati
 .film video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; border-radius:0; display:block; }
 .palette-film video { object-position:left center; }
 .film .play-film { position:absolute; inset:0; border:0; background:transparent; color:white; cursor:pointer; font:32px serif; text-shadow:0 1px 5px black; }
+
+.poster-row picture { inset:0; }
+.poster-row img { object-fit:contain; }
+@media (hover:hover) and (pointer:fine) {
+  html { scrollbar-width:none; }
+  html::-webkit-scrollbar { display:none; }
+}

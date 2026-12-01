@@ -233,7 +233,11 @@ function prepareFilm(tile, start = false) {
     video.addEventListener('playing', stopTimer);
     video.addEventListener('pause', stopTimer);
     video.addEventListener('error', useBackup, {once:true});
-    video.src = id + '.mp4';
+    const connection = navigator.connection;
+    const slowNetwork = connection?.saveData || /^(slow-2g|2g|3g)$/.test(connection?.effectiveType);
+    const pixels = tile.clientWidth * Math.min(window.devicePixelRatio || 1, 2);
+    const highResolution = id !== 'rw3nr7wPMsMvR3gC2vcXm7' && pixels > 800 && !slowNetwork;
+    video.src = id + (highResolution ? '-hd.mp4' : '.mp4');
     tile.append(video);
   }
   return video;
@@ -306,3 +310,4 @@ if (!reducedMotion.matches) {
   ));
   document.querySelector('.masthead').addEventListener('click', () => hints.forEach(hint => hint.cancel()), {once:true,capture:true});
 }
+
