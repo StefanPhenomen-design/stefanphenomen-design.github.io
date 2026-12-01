@@ -57,6 +57,7 @@ h2 { font-family: Oswald, sans-serif; height:var(--head-height); position:relati
 .phenomen .history { margin-block:auto; flex:none; }
 .stefan .sheet { min-height:calc(212 * var(--unit)); }
 .contact .sheet { min-height:calc(143 * var(--unit)); }
+.stefan .sheet,.contact .sheet { align-items:flex-start; }
 .history,.group,.links { display:grid; width:100%; }
 .history { gap:calc(30 * var(--unit)); }
 .group { gap:calc(5 * var(--unit)); }
