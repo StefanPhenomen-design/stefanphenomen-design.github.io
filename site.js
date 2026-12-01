@@ -180,43 +180,83 @@ window.addEventListener('resize', pinHome);
 new ResizeObserver(pinHome).observe(document.querySelector('.masthead'));
 pinHome();
 
-// Keep nearby players mounted and release offscreen streams on a long scroll.
-const filmObserver = new IntersectionObserver(entries => {
-  for (const {target, isIntersecting} of entries) {
-    const frame = target.querySelector('template').content.querySelector('iframe');
+// Keep each cover visible until its inline video is actually playing.
+const visibleFilms = new Set();
+
+function playFilm(tile) {
+  if (tile.querySelector('iframe')) return;
+  let video = tile.querySelector('video');
+  if (!video) {
+    const frame = tile.querySelector('template').content.querySelector('iframe');
     const id = new URL(frame.src).pathname.split('/').pop();
     if (id === 'gLxMqz234xxEM6cziVdcVx') {
-      if (isIntersecting && !target.querySelector('iframe')) target.append(frame.cloneNode());
-      continue;
+      tile.append(frame.cloneNode());
+      return;
     }
-    let video = target.querySelector('video');
-    if (!isIntersecting) { if (video) video.pause(); continue; }
-    if (!video) {
-      video = document.createElement('video');
-      video.muted = video.loop = video.playsInline = true;
-      video.poster = target.querySelector('img').currentSrc || target.querySelector('img').src;
-      video.src = id + '.mp4';
-      video.setAttribute('aria-label', frame.title);
-      video.addEventListener('error', () => {
-        video.remove();
-        if (!target.querySelector('iframe')) target.append(frame.cloneNode());
-      }, {once:true});
-      if (target.querySelector('iframe')) continue;
-      target.append(video);
-    }
-    const play = () => video.play().then(() => target.querySelector('.play-film')?.remove()).catch(error => {
-      if (error.name !== 'NotAllowedError' || target.querySelector('.play-film')) return;
-      const button = document.createElement('button');
-      button.className = 'play-film';
-      button.textContent = '▶';
-      button.setAttribute('aria-label','Воспроизвести ' + frame.title);
-      button.onclick = play;
-      target.append(button);
+    video = document.createElement('video');
+    video.defaultMuted = video.muted = video.playsInline = video.loop = video.autoplay = true;
+    video.setAttribute('aria-label', frame.title);
+    video.poster = tile.querySelector('img').src;
+    video.style.opacity = '0';
+    video.addEventListener('playing', () => {
+      video.style.opacity = '1';
+      tile.removeAttribute('role');
+      tile.removeAttribute('tabindex');
+      tile.removeAttribute('aria-label');
     });
-    play();
+    video.addEventListener('pause', () => { video.style.opacity = '0'; });
+    video.addEventListener('error', () => {
+      video.remove();
+      tile.removeAttribute('role');
+      tile.removeAttribute('tabindex');
+      tile.removeAttribute('aria-label');
+      tile.append(frame.cloneNode());
+    }, {once:true});
+    video.src = id + '.mp4';
+    tile.append(video);
   }
-}, {threshold:0.03});
-document.querySelectorAll('.film').forEach(film => filmObserver.observe(film));
+  video.play().catch(error => {
+    if (error.name !== 'NotAllowedError' || !video.isConnected || !video.paused) return;
+    tile.setAttribute('role', 'button');
+    tile.tabIndex = 0;
+    tile.setAttribute('aria-label', 'Воспроизвести ' + video.getAttribute('aria-label'));
+  });
+}
+
+const filmObserver = new IntersectionObserver(entries => {
+  for (const {target, isIntersecting} of entries) {
+    if (isIntersecting) {
+      visibleFilms.add(target);
+      playFilm(target);
+    } else {
+      visibleFilms.delete(target);
+      target.querySelector('video')?.pause();
+    }
+  }
+});
+document.querySelectorAll('.film').forEach(tile => filmObserver.observe(tile));
+
+// Start the first row during the gesture, before smooth scrolling reaches it.
+document.querySelector('.works').addEventListener('click', event => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  for (const tile of firstWorks) if (tile.matches('.film')) playFilm(tile);
+});
+function resumeVisibleFilms() {
+  for (const tile of visibleFilms) {
+    if (tile.querySelector('video')?.paused) playFilm(tile);
+  }
+}
+document.addEventListener('touchend', resumeVisibleFilms, {passive:true});
+document.addEventListener('click', resumeVisibleFilms);
+document.addEventListener('keydown', event => {
+  if ((event.key === 'Enter' || event.key === ' ') && event.target.matches('.film[role="button"]')) {
+    event.preventDefault();
+    playFilm(event.target);
+  }
+});
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) resumeVisibleFilms();
+});
 
 if (!reducedMotion.matches) {
   const desktop = matchMedia('(min-width:1200px)').matches && !tablet.matches;
