@@ -54,8 +54,7 @@ h2 { font-family: Oswald, sans-serif; height:var(--head-height); position:relati
   height:var(--panel-height); overflow-y:auto; overscroll-behavior:contain;
   flex-direction:column; align-items:stretch;
 }
-.phenomen .history { margin-block:auto; flex:none; }
-.stefan .sheet { min-height:calc(212 * var(--unit)); }
+.phenomen .history { margin-block:auto 0; flex:none; }
 .stefan .sheet,.contact .sheet { align-items:flex-start; }
 .history,.group,.links { display:grid; width:100%; }
 .history { gap:calc(30 * var(--unit)); }
@@ -68,6 +67,9 @@ h2 { font-family: Oswald, sans-serif; height:var(--head-height); position:relati
 .links a { width:fit-content; }
 .fragment { opacity:0; }
 .open .fragment { animation:appear .45s both; animation-delay:var(--delay); }
+.open .links .fragment { animation-duration:.55s; animation-delay:var(--link-delay, .20s); }
+.links a:nth-child(2) { --link-delay:.40s; }
+.links a:nth-child(3) { --link-delay:.60s; }
 @keyframes appear { from {opacity:0} to {opacity:1} }
 .home-slot { padding-top:var(--mascot-gap); width:fit-content; }
 .home { display:block; width:var(--mascot-width); }
@@ -105,7 +107,6 @@ h2 { font-family: Oswald, sans-serif; height:var(--head-height); position:relati
   }
   .phenomen.open .drawer { transition-delay:0s; }
   .phenomen .sheet { height:auto; min-height:0; max-height:none; overflow:visible; }
-  .stefan .sheet { display:flex; min-height:min(212px, var(--panel-height)); }
   .bio p + p { margin-top:1em; }
   .row { gap:.3em; }
   .hero:has(.masthead) { min-height:100dvh; display:flex; flex-direction:column; }
@@ -136,7 +137,6 @@ h2 { font-family: Oswald, sans-serif; height:var(--head-height); position:relati
   .history { gap:2.05vw; }
   .group { gap:.34vw; }
   .bio br { display:none; }
-  .stefan .sheet { min-height:min(14.5vw,var(--panel-height)); }
 
 }
 @media (prefers-reduced-motion:reduce) {
@@ -146,6 +146,8 @@ h2 { font-family: Oswald, sans-serif; height:var(--head-height); position:relati
   .works { animation-duration:.001s; }
 }
 
+.masthead .sheet { padding-bottom:clamp(14px,calc(30 * var(--unit)),42px); }
+@media (max-width:760px) { .masthead .sheet { padding-bottom:14px; } }
 .hero { position:relative; min-height:100svh; }
 .stefan.open .drawer,.contact.open .drawer { position:relative; top:-1.5px; }
 .home { border-radius:50%; }
