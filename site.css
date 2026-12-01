@@ -56,7 +56,6 @@ h2 { font-family: Oswald, sans-serif; height:var(--head-height); position:relati
 }
 .phenomen .history { margin-block:auto; flex:none; }
 .stefan .sheet { min-height:calc(212 * var(--unit)); }
-.contact .sheet { min-height:calc(143 * var(--unit)); }
 .stefan .sheet,.contact .sheet { align-items:flex-start; }
 .history,.group,.links { display:grid; width:100%; }
 .history { gap:calc(30 * var(--unit)); }
@@ -107,7 +106,6 @@ h2 { font-family: Oswald, sans-serif; height:var(--head-height); position:relati
   .phenomen.open .drawer { transition-delay:0s; }
   .phenomen .sheet { height:auto; min-height:0; max-height:none; overflow:visible; }
   .stefan .sheet { display:flex; min-height:min(212px, var(--panel-height)); }
-  .contact .sheet { min-height:0; }
   .bio p + p { margin-top:1em; }
   .row { gap:.3em; }
   .hero:has(.masthead) { min-height:100dvh; display:flex; flex-direction:column; }
@@ -139,7 +137,6 @@ h2 { font-family: Oswald, sans-serif; height:var(--head-height); position:relati
   .group { gap:.34vw; }
   .bio br { display:none; }
   .stefan .sheet { min-height:min(14.5vw,var(--panel-height)); }
-  .contact .sheet { min-height:min(9.8vw,var(--panel-height)); }
 
 }
 @media (prefers-reduced-motion:reduce) {
