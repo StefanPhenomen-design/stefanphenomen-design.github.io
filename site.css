@@ -187,3 +187,14 @@ h2 { font-family: Oswald, sans-serif; height:var(--head-height); position:relati
 
 .mobile-break { display:none; }
 @media (max-width:760px) { .bio br:is(.keep-break,.mobile-break) { display:revert; } }
+
+
+@media (max-width:760px) {
+  .bio br:is(.keep-break,.mobile-break) { display:none; }
+  .bio p { text-wrap:pretty; }
+}
+@media (max-width:480px) { .bio br:is(.keep-break,.mobile-break) { display:revert; } }
+@media (min-width:761px) and (max-width:1366px) { .bio br { display:none; } .bio p { text-wrap:pretty; } }
+.film video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; border-radius:0; display:block; }
+.palette-film video { object-position:left center; }
+.film .play-film { position:absolute; inset:0; border:0; background:transparent; color:white; cursor:pointer; font:32px serif; text-shadow:0 1px 5px black; }

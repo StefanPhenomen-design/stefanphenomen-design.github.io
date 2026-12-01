@@ -183,12 +183,45 @@ pinHome();
 // Keep nearby players mounted and release offscreen streams on a long scroll.
 const filmObserver = new IntersectionObserver(entries => {
   for (const {target, isIntersecting} of entries) {
-    const player = target.querySelector('iframe');
-    if (isIntersecting && !player) {
-      target.append(target.querySelector('template').content.cloneNode(true));
-    } else if (!isIntersecting && player) {
-      player.remove();
+    const frame = target.querySelector('template').content.querySelector('iframe');
+    const id = new URL(frame.src).pathname.split('/').pop();
+    if (id === 'gLxMqz234xxEM6cziVdcVx') {
+      if (isIntersecting && !target.querySelector('iframe')) target.append(frame.cloneNode());
+      continue;
     }
+    let video = target.querySelector('video');
+    if (!isIntersecting) { if (video) video.pause(); continue; }
+    if (!video) {
+      video = document.createElement('video');
+      video.muted = video.loop = video.playsInline = true;
+      video.poster = target.querySelector('img').currentSrc || target.querySelector('img').src;
+      video.src = id + '.mp4';
+      video.setAttribute('aria-label', frame.title);
+      video.addEventListener('error', () => {
+        video.remove();
+        if (!target.querySelector('iframe')) target.append(frame.cloneNode());
+      }, {once:true});
+      if (target.querySelector('iframe')) continue;
+      target.append(video);
+    }
+    const play = () => video.play().then(() => target.querySelector('.play-film')?.remove()).catch(error => {
+      if (error.name !== 'NotAllowedError' || target.querySelector('.play-film')) return;
+      const button = document.createElement('button');
+      button.className = 'play-film';
+      button.textContent = '▶';
+      button.setAttribute('aria-label','Воспроизвести ' + frame.title);
+      button.onclick = play;
+      target.append(button);
+    });
+    play();
   }
-}, {rootMargin:'160px 0px'});
+}, {threshold:0.03});
 document.querySelectorAll('.film').forEach(film => filmObserver.observe(film));
+
+if (!reducedMotion.matches) {
+  const hints = columns.map((column,i) => column.querySelector('.wordmark').animate(
+    [{translate:'0 0'},{translate:'0 -5px',offset:.27},{translate:'0 0',offset:.5},{translate:'0 -2px',offset:.7},{translate:'0 0'}],
+    {duration:560,delay:[950,1660,1260][i],iterations:2,easing:'ease-in-out'}
+  ));
+  document.querySelector('.masthead').addEventListener('click', () => hints.forEach(hint => hint.cancel()), {once:true,capture:true});
+}
