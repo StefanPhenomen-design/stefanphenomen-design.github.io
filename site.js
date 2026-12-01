@@ -219,8 +219,11 @@ const filmObserver = new IntersectionObserver(entries => {
 document.querySelectorAll('.film').forEach(film => filmObserver.observe(film));
 
 if (!reducedMotion.matches) {
+  const desktop = matchMedia('(min-width:1200px)').matches && !tablet.matches;
+  const peak = desktop ? -16 : -5;
+  const rebound = desktop ? -7 : -2;
   const hints = columns.map((column,i) => column.querySelector('.wordmark').animate(
-    [{translate:'0 0'},{translate:'0 -5px',offset:.27},{translate:'0 0',offset:.5},{translate:'0 -2px',offset:.7},{translate:'0 0'}],
+    [{translate:'0 0'},{translate:`0 ${peak}px`,offset:.27},{translate:'0 0',offset:.5},{translate:`0 ${rebound}px`,offset:.7},{translate:'0 0'}],
     {duration:560,delay:[950,1660,1260][i],iterations:2,easing:'ease-in-out'}
   ));
   document.querySelector('.masthead').addEventListener('click', () => hints.forEach(hint => hint.cancel()), {once:true,capture:true});
