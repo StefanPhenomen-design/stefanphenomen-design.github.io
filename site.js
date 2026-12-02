@@ -189,7 +189,7 @@ function prepareFilm(tile, start = false) {
   if (!video) {
     const frame = tile.querySelector('template').content.querySelector('iframe');
     const id = new URL(frame.src).pathname.split('/').pop();
-    if (id === 'gLxMqz234xxEM6cziVdcVx' || tile.dataset.useEmbed) {
+    if (tile.dataset.useEmbed) {
       if (start) tile.append(frame.cloneNode());
       return;
     }
@@ -236,8 +236,10 @@ function prepareFilm(tile, start = false) {
     const connection = navigator.connection;
     const slowNetwork = connection?.saveData || /^(slow-2g|2g|3g)$/.test(connection?.effectiveType);
     const pixels = tile.clientWidth * Math.min(window.devicePixelRatio || 1, 2);
-    const highResolution = id !== 'rw3nr7wPMsMvR3gC2vcXm7' && pixels > 800 && !slowNetwork;
-    video.src = id + (highResolution ? '-hd.mp4' : '.mp4');
+    const mobileJournal = tile.classList.contains('journal-film') && tile.clientWidth <= 760;
+    const highResolution = id !== 'rw3nr7wPMsMvR3gC2vcXm7' && pixels > 800 && !slowNetwork && !mobileJournal;
+    const compact = tile.dataset.compactSrc && (tile.clientWidth <= 240 || slowNetwork);
+    video.src = compact ? tile.dataset.compactSrc : id + (highResolution ? '-hd.mp4' : '.mp4');
     tile.append(video);
   }
   return video;

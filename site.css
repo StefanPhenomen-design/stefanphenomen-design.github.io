@@ -208,3 +208,7 @@ h2 { font-family: Oswald, sans-serif; height:var(--head-height); position:relati
 
 .phenomen .sheet { scrollbar-width:none; }
 .phenomen .sheet::-webkit-scrollbar { display:none; }
+
+/* Cover the narrow borders baked into these video frames. */
+.journal-film video, .journal-film img { transform:scale(1.012); transform-origin:center; }
+.scars-film video, .scars-film img { transform:scale(1.025); transform-origin:center; }
