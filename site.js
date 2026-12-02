@@ -1,7 +1,7 @@
 const columns = [...document.querySelectorAll('.column')];
 const home = document.querySelector('.home');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const tablet = matchMedia('(min-width:761px) and (max-width:1199px), (min-width:1200px) and (max-width:1366px) and (pointer:coarse)');
+const tablet = matchMedia('(min-width:761px) and (max-width:1199px), (min-width:1200px) and (any-pointer:coarse)');
 let active = null;
 
 function setPanel(column, open) {

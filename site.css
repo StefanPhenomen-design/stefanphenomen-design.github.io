@@ -116,7 +116,7 @@ h2 { font-family: Oswald, sans-serif; height:var(--head-height); position:relati
 
 }
 @media (min-width:761px) and (max-width:1199px),
-       (min-width:1200px) and (max-width:1366px) and (pointer:coarse) {
+       (min-width:1200px) and (any-pointer:coarse) {
   :root {
     --gap:clamp(20px, 2.93vw, 40px);
     --mast-top:clamp(32px, 5.76vw, 79px);
@@ -134,9 +134,13 @@ h2 { font-family: Oswald, sans-serif; height:var(--head-height); position:relati
   }
   .phenomen.open .drawer { transition-delay:0s; }
   .phenomen .sheet { height:auto; min-height:min(36.85vw,var(--panel-height)); }
+  .masthead .phenomen .sheet { padding-block:var(--sheet-pad); }
+  .phenomen .history { margin-block:auto; min-width:0; }
+  .phenomen .row > span { min-width:0; overflow-wrap:anywhere; }
   .history { gap:2.05vw; }
   .group { gap:.34vw; }
   .bio br { display:none; }
+  .bio p { text-wrap:pretty; }
 
 }
 @media (prefers-reduced-motion:reduce) {
