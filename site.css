@@ -232,7 +232,7 @@ h2 { font-family: Oswald, sans-serif; height:var(--head-height); position:relati
   .phenomen .history { margin-block:0; }
 }
 /* Preserve the phone demonstration's proportions on a matching blue canvas. */
-.oda-mobile-film { background:#a3d5f2; }
+.oda-mobile-film { background:#9fd3f3; }
 .oda-mobile-film video, .oda-mobile-film img { object-fit:contain; object-position:center; }
 .oda-mobile-film iframe {
   width:min(100%, calc(100cqh * var(--film-ratio)));
