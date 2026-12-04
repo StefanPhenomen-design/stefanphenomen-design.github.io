@@ -133,9 +133,9 @@ h2 { font-family: Oswald, sans-serif; height:var(--head-height); position:relati
     display:grid; height:auto; transition:grid-template-rows .55s var(--ease),visibility 0s .55s;
   }
   .phenomen.open .drawer { transition-delay:0s; }
-  .phenomen .sheet { height:auto; min-height:min(36.85vw,var(--panel-height)); }
+  .phenomen .sheet { height:auto; min-height:0; }
   .masthead .phenomen .sheet { padding-block:var(--sheet-pad); }
-  .phenomen .history { margin-block:auto; min-width:0; }
+  .phenomen .history { margin-block:0; min-width:0; }
   .phenomen .row > span { min-width:0; overflow-wrap:anywhere; }
   .history { gap:2.05vw; }
   .group { gap:.34vw; }
@@ -216,3 +216,30 @@ h2 { font-family: Oswald, sans-serif; height:var(--head-height); position:relati
 /* Cover the narrow borders baked into these video frames. */
 .journal-film video, .journal-film img { transform:scale(1.012); transform-origin:center; }
 .scars-film video, .scars-film img { transform:scale(1.025); transform-origin:center; }
+
+/* Shared mobile type scale and spacing match the supplied 390px layout. */
+@media (max-width:760px) {
+  .masthead .sheet { font-size:clamp(11px,3.077vw,16px); line-height:1.5; padding:32px 10px; max-height:none; overflow:visible; }
+  .bio br:is(.keep-break,.mobile-break), .bio br { display:none; }
+  .bio p { text-wrap:pretty; }
+  .bio p + p { margin-top:1.5em; }
+  .education .row > span { white-space:nowrap; }
+}
+@media (min-width:761px) and (max-width:1199px),
+       (min-width:1200px) and (any-pointer:coarse) {
+  .masthead .sheet { padding-block:var(--sheet-pad); }
+  .masthead .phenomen .sheet { min-height:0; }
+  .phenomen .history { margin-block:0; }
+}
+/* Preserve the phone demonstration's proportions on a matching blue canvas. */
+.oda-mobile-film { background:#a3d5f2; }
+.oda-mobile-film video, .oda-mobile-film img { object-fit:contain; object-position:center; }
+.oda-mobile-film iframe {
+  width:min(100%, calc(100cqh * var(--film-ratio)));
+  height:min(100%, calc(100cqw / var(--film-ratio)));
+  scale:1; transform-origin:center;
+}
+
+@media (min-width:360px) and (max-width:480px) {
+  .bio br.reference-break, .bio br.keep-break { display:revert; }
+}

@@ -239,7 +239,9 @@ function prepareFilm(tile, start = false) {
     const mobileJournal = tile.classList.contains('journal-film') && tile.clientWidth <= 760;
     const highResolution = id !== 'rw3nr7wPMsMvR3gC2vcXm7' && pixels > 800 && !slowNetwork && !mobileJournal;
     const compact = tile.dataset.compactSrc && (tile.clientWidth <= 240 || slowNetwork);
-    video.src = compact ? tile.dataset.compactSrc : id + (highResolution ? '-hd.mp4' : '.mp4');
+    video.src = tile.dataset.videoSrc
+      ? (highResolution && tile.dataset.videoHdSrc ? tile.dataset.videoHdSrc : tile.dataset.videoSrc)
+      : compact ? tile.dataset.compactSrc : id + (highResolution ? '-hd.mp4' : '.mp4');
     tile.append(video);
   }
   return video;
