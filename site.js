@@ -169,6 +169,47 @@ reducedMotion.addEventListener('change', () => {
   for (const eye of eyes) eye.removeAttribute('transform');
 });
 
+// A quiet, occasional blink; pupil animation stays independent of cursor tracking.
+const pupils = eyes.map(eye => eye.querySelector('ellipse:last-child')).filter(Boolean);
+for (const pupil of pupils) {
+  pupil.style.transformBox = 'fill-box';
+  pupil.style.transformOrigin = 'center';
+}
+let blinkTimer = 0, repeatBlinkTimer = 0;
+let blinkAnimations = [];
+function blinkMascot() {
+  if (document.hidden || reducedMotion.matches) return;
+  blinkAnimations.forEach(animation => animation.cancel());
+  blinkAnimations = pupils.map(pupil => pupil.animate([
+    {transform:'scaleY(1)', offset:0},
+    {transform:'scaleY(.025)', offset:.28},
+    {transform:'scaleY(.025)', offset:.39},
+    {transform:'scaleY(1)', offset:1}
+  ], {duration:290, easing:'cubic-bezier(.4, 0, .2, 1)'}));
+}
+function scheduleMascotBlink() {
+  clearTimeout(blinkTimer);
+  clearTimeout(repeatBlinkTimer);
+  blinkAnimations.forEach(animation => animation.cancel());
+  blinkAnimations = [];
+  if (document.hidden || reducedMotion.matches) return;
+  blinkTimer = setTimeout(() => {
+    blinkMascot();
+    // An occasional second blink avoids a metronomic rhythm.
+    if (Math.random() < .16) repeatBlinkTimer = setTimeout(blinkMascot, 440);
+    blinkTimer = setTimeout(scheduleMascotBlink, 600);
+  }, 3500 + Math.random() * 4000);
+}
+document.addEventListener('visibilitychange', scheduleMascotBlink);
+reducedMotion.addEventListener('change', scheduleMascotBlink);
+window.addEventListener('pagehide', () => {
+  clearTimeout(blinkTimer);
+  clearTimeout(repeatBlinkTimer);
+  blinkAnimations.forEach(animation => animation.cancel());
+});
+window.addEventListener('pageshow', scheduleMascotBlink);
+scheduleMascotBlink();
+
 const homeSlot = home.parentElement;
 function pinHome() {
   const slot = homeSlot.getBoundingClientRect();
@@ -314,4 +355,5 @@ if (!reducedMotion.matches) {
   ));
   document.querySelector('.masthead').addEventListener('click', () => hints.forEach(hint => hint.cancel()), {once:true,capture:true});
 }
+
 
