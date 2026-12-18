@@ -6,6 +6,13 @@
 <title>StefanPhenomen</title>
 <link rel="icon" type="image/svg+xml" href="mascot.svg"><link rel="stylesheet" href="site.css?v=16"><script src="site.js?v=14" defer></script><script src="behance-flag.js?v=1" defer></script>
 <style>
+@media (min-width:1200px) {
+  .phenomen .drawer, .phenomen.open .drawer {
+    display:grid; height:auto; transition-property:grid-template-rows,visibility;
+  }
+  .phenomen .sheet { height:auto; max-height:var(--panel-height); }
+  .phenomen .history { margin-block:0; }
+}
 .employer-row { container:employer / inline-size; }
 .employer-name { min-width:0; white-space:normal; }
 .employer-row > span + span { flex:none; white-space:nowrap; }
